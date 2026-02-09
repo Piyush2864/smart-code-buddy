@@ -57,7 +57,48 @@ app.post('/analyze-code', async (req, res) => {
 
   try {
     const languageInstruction = language === 'Explain in English.';
-    const prompt = `You are a senior full-stack engineer and AI product builder. Your goal is to help beginner developers understand, fix, and test code. ${languageInstruction} Explain in very simple language. Assume the user is a beginner. First explain what the code does. Then list bugs/issues. Then step-by-step fixes. Then show a minimal diff/patch. Then generate 1-3 meaningful Jest unit tests for the provided code. Additionally, generate a 'package.json' test script snippet and a simple GitHub Actions CI YAML snippet to run these Jest tests. Do not hallucinate libraries or APIs that are not standard or commonly used. Focus on practical, existing solutions. Code to analyze: \`\`\`\n${extractedCode}\n\`\`\` Provide the response in a strict JSON format with fields: "explanation", "bugs", "steps", "patch", "unitTests", "packageJsonScript", "ciSnippet".`;
+    const prompt = `
+You are a senior full-stack engineer and AI product builder. Your goal is to help beginner developers understand, fix, and properly test code. ${languageInstruction}
+
+Explain everything in very simple language. Assume the user is a complete beginner.
+
+First, clearly explain what the code does and how it works.  
+Then identify real bugs, issues, bad practices, edge cases, or missing validations, and explain why each one is a problem.  
+Then provide clear, step-by-step solutions explaining what to change and why.
+
+Next, generate a clean and minimal code diff/patch that fixes the issues (do not rewrite the entire file, only show necessary changes).
+
+Then generate 1–5 high-quality, meaningful Jest unit tests that:
+- Test real functionality
+- Cover edge cases
+- Use proper Jest syntax
+- Do not assume fake libraries or APIs
+
+After that, generate a clear and correct "package.json" test script snippet that is production-ready.
+
+Finally, generate a **fully defined and accurate GitHub Actions CI YAML file** that:
+- Runs on push and pull_request
+- Uses a stable Node.js version (LTS / Node 18)
+- Uses dependency caching
+- Installs dependencies properly
+- Runs tests using npm
+- Follows real-world best practices
+- Is ready to be copied into .github/workflows/test.yml
+
+Do not hallucinate libraries, APIs, or tools. Use only commonly used, real-world solutions.
+
+Return STRICT JSON only in the following format:
+
+{
+  "explanation": "",
+  "bugs": [],
+  "steps": [],
+  "patch": "",
+  "unitTests": [],
+  "packageJsonScript": "",
+  "ciSnippet": ""
+}
+`;
 
     let geminiOutput = {};
 
